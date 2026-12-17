@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central Códigos</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body { font-family: sans-serif; background: #f4f4f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
+    .card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+    h2 { margin-top: 0; color: #333; text-align: center; }
+    input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; text-align: center; letter-spacing: 1px; }
+    button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; margin-top: 8px; font-weight: bold; }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #64748b; font-weight: normal; }
+    .code-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .code-value { font-size: 20px; font-weight: bold; color: #0f172a; letter-spacing: 2px; }
+    .hidden { display: none; }
+    .error { color: #dc2626; font-size: 14px; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div id="login-box" class="card">
+    <h2>Central Códigos</h2>
+    <input type="text" id="chave-acesso" placeholder="Digite seu código de acesso" required />
+    <button onclick="fazerLogin()">Acessar</button>
+    <p id="login-error" class="error"></p>
+  </div>
+
+  <div id="dashboard-box" class="card hidden">
+    <h2>Códigos Recentes</h2>
+    <button onclick="buscarCodigos()">Atualizar Códigos</button>
+    <div id="lista-codigos"></div>
+    <button class="secondary" onclick="fazerLogout()">Sair</button>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://cesjonqvjlfduyxitpxv.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function validarChave(chave) {
+      const { data, error } = await supabaseClient
+        .from('Clientes')
+        .select('chave')
+        .eq('chave', chave.trim())
+        .maybeSingle();
+
+      return !error && data !== null;
+    }
+
+    async function verificarSessao() {
+      const chaveSalva = localStorage.getItem('chave_cliente');
+      if (chaveSalva) {
+        const valida = await validarChave(chaveSalva);
+        if (valida) {
+          mostrarDashboard();
+        } else {
+          localStorage.removeItem('chave_cliente');
+        }
+      }
+    }
+
+    async function fazerLogin() {
+      const chave = document.getElementById('chave-acesso').value;
+      const errorEl = document.getElementById('login-error');
+      errorEl.textContent = '';
+
+      if (!chave.trim()) {
+        errorEl.textContent = 'Digite um código de acesso.';
+        return;
+      }
+
+      const valida = await validarChave(chave);
+      if (valida) {
+        localStorage.setItem('chave_cliente', chave.trim());
+        mostrarDashboard();
+      } else {
+        errorEl.textContent = 'Código de acesso inválido ou expirado.';
+      }
+    }
+
+    function fazerLogout() {
+      localStorage.removeItem('chave_cliente');
+      document.getElementById('dashboard-box').classList.add('hidden');
+      document.getElementById('login-box').classList.remove('hidden');
+    }
+
+    function mostrarDashboard() {
+      document.getElementById('login-box').classList.add('hidden');
+      document.getElementById('dashboard-box').classList.remove('hidden');
+      buscarCodigos();
+    }
+
+    async function buscarCodigos() {
+      const lista = document.getElementById('lista-codigos');
+      lista.innerHTML = '<p style="text-align:center;">Carregando...</p>';
+
+      const { data, error } = await supabaseClient
+        .from('Códigos')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      if (error) {
+        lista.innerHTML = '<p class="error">Erro ao buscar códigos.</p>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        lista.innerHTML = '<p style="text-align:center;">Nenhum código encontrado.</p>';
+        return;
+      }
+
+      lista.innerHTML = data.map(item => `
+        <div class="code-item">
+          <div>
+            <small>${item.Servico || item.servico || 'Código'}</small><br/>
+            <span class="code-value">${item.codigo}</span>
+          </div>
+          <button style="width:auto; padding:8px 12px; margin:0;" onclick="navigator.clipboard.writeText('${item.codigo}')">Copiar</button>
+        </div>
+      `).join('');
+    }
+
+    verificarSessao();
+  </script>
+</body>
+</html>
