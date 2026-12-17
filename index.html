@@ -24,7 +24,7 @@
   <div id="login-box" class="card">
     <h2>Central Códigos</h2>
     <input type="text" id="chave-acesso" placeholder="Digite seu código de acesso" required />
-    <button onclick="fazerLogin()">Acessar</button>
+    <button id="btn-acessar" onclick="fazerLogin()">Acessar</button>
     <p id="login-error" class="error"></p>
   </div>
 
@@ -39,7 +39,14 @@
     const SUPABASE_URL = 'https://cesjonqvjlfduyxitpxv.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS';
 
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let supabaseClient = null;
+    try {
+      if (window.supabase) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      document.getElementById('login-error').textContent = 'Erro na configuração: ' + e.message;
+    }
 
     async function validarChave(chave) {
       const { data, error } = await supabaseClient
@@ -48,37 +55,53 @@
         .eq('chave', chave.trim())
         .maybeSingle();
 
-      return !error && data !== null;
+      if (error) {
+        throw new Error(error.message);
+      }
+      return data !== null;
     }
 
     async function verificarSessao() {
+      if (!supabaseClient) return;
       const chaveSalva = localStorage.getItem('chave_cliente');
       if (chaveSalva) {
-        const valida = await validarChave(chaveSalva);
-        if (valida) {
-          mostrarDashboard();
-        } else {
-          localStorage.removeItem('chave_cliente');
-        }
+        try {
+          const valida = await validarChave(chaveSalva);
+          if (valida) mostrarDashboard();
+          else localStorage.removeItem('chave_cliente');
+        } catch (e) {}
       }
     }
 
     async function fazerLogin() {
-      const chave = document.getElementById('chave-acesso').value;
       const errorEl = document.getElementById('login-error');
+      const btn = document.getElementById('btn-acessar');
       errorEl.textContent = '';
 
+      if (!supabaseClient) {
+        errorEl.textContent = 'Erro ao carregar biblioteca do Supabase.';
+        return;
+      }
+
+      const chave = document.getElementById('chave-acesso').value;
       if (!chave.trim()) {
         errorEl.textContent = 'Digite um código de acesso.';
         return;
       }
 
-      const valida = await validarChave(chave);
-      if (valida) {
-        localStorage.setItem('chave_cliente', chave.trim());
-        mostrarDashboard();
-      } else {
-        errorEl.textContent = 'Código de acesso inválido ou expirado.';
+      btn.textContent = 'Verificando...';
+      try {
+        const valida = await validarChave(chave);
+        if (valida) {
+          localStorage.setItem('chave_cliente', chave.trim());
+          mostrarDashboard();
+        } else {
+          errorEl.textContent = 'Código de acesso inválido ou expirado.';
+        }
+      } catch (err) {
+        errorEl.textContent = 'Erro ao conectar: ' + err.message;
+      } finally {
+        btn.textContent = 'Acessar';
       }
     }
 
@@ -105,7 +128,7 @@
         .limit(5);
 
       if (error) {
-        lista.innerHTML = '<p class="error">Erro ao buscar códigos.</p>';
+        lista.innerHTML = '<p class="error">Erro ao buscar códigos: ' + error.message + '</p>';
         return;
       }
 
@@ -128,4 +151,4 @@
     verificarSessao();
   </script>
 </body>
-</html>
+    </html>
