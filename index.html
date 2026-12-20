@@ -4,151 +4,220 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Central Códigos</title>
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com"></script>
   <style>
-    body { font-family: sans-serif; background: #f4f4f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
-    .card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-    h2 { margin-top: 0; color: #333; text-align: center; }
-    input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; text-align: center; letter-spacing: 1px; }
-    button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; margin-top: 8px; font-weight: bold; }
-    button:hover { background: #1d4ed8; }
-    button.secondary { background: #64748b; font-weight: normal; }
-    .code-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .code-value { font-size: 20px; font-weight: bold; color: #0f172a; letter-spacing: 2px; }
-    .hidden { display: none; }
-    .error { color: #dc2626; font-size: 14px; text-align: center; margin-top: 10px; }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f6f8;
+      color: #1f2937;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 16px; font-size: 22px; text-align: center; }
+    label { display: block; font-size: 14px; margin-bottom: 6px; font-weight: bold; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sair {
+      margin-top: 12px;
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+    .msg {
+      margin-top: 12px;
+      font-size: 14px;
+      text-align: center;
+      min-height: 20px;
+    }
+    .erro { color: #b91c1c; }
+    .codigo-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 8px;
+      background: #eff6ff;
+      text-align: center;
+      display: none;
+    }
+    .codigo-valor {
+      font-size: 34px;
+      font-weight: bold;
+      letter-spacing: 6px;
+      color: #1d4ed8;
+      margin-top: 4px;
+    }
+    .oculto { display: none; }
   </style>
 </head>
 <body>
+  <div class="card">
+    <h1>Central Códigos</h1>
 
-  <div id="login-box" class="card">
-    <h2>Central Códigos</h2>
-    <input type="text" id="chave-acesso" placeholder="Digite seu código de acesso" required />
-    <button id="btn-acessar" onclick="fazerLogin()">Acessar</button>
-    <p id="login-error" class="error"></p>
-  </div>
+    <div id="tela-login">
+      <label for="input-chave">Chave de acesso</label>
+      <input id="input-chave" type="text" placeholder="Digite sua chave" autocomplete="off" />
+      <button id="btn-acessar">Acessar</button>
+      <div id="msg-login" class="msg erro"></div>
+    </div>
 
-  <div id="dashboard-box" class="card hidden">
-    <h2>Códigos Recentes</h2>
-    <button onclick="buscarCodigos()">Atualizar Códigos</button>
-    <div id="lista-codigos"></div>
-    <button class="secondary" onclick="fazerLogout()">Sair</button>
+    <div id="tela-busca" class="oculto">
+      <label for="input-email">E-mail</label>
+      <input id="input-email" type="email" placeholder="Digite o e-mail cadastrado" autocomplete="off" />
+      <button id="btn-buscar">Buscar código</button>
+
+      <div id="codigo-box" class="codigo-box">
+        <div>Código encontrado</div>
+        <div id="codigo-valor" class="codigo-valor"></div>
+      </div>
+
+      <div id="msg-busca" class="msg"></div>
+      <button id="btn-sair" class="btn-sair" type="button">Sair</button>
+    </div>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://cesjonqvjlfduyxitpxv.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS';
+    const SUPABASE_URL = "https://cesjonqvjlfduyxitpxv.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS";
+    const API_BUSCAR_CODIGO = "https://robo-codigos-production.up.railway.app/buscar-codigo";
 
-    let supabaseClient = null;
-    try {
-      if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-    } catch (e) {
-      document.getElementById('login-error').textContent = 'Erro na configuração: ' + e.message;
+    const telaLogin = document.getElementById("tela-login");
+    const telaBusca = document.getElementById("tela-busca");
+    const inputChave = document.getElementById("input-chave");
+    const inputEmail = document.getElementById("input-email");
+    const btnAcessar = document.getElementById("btn-acessar");
+    const btnBuscar = document.getElementById("btn-buscar");
+    const btnSair = document.getElementById("btn-sair");
+    const msgLogin = document.getElementById("msg-login");
+    const msgBusca = document.getElementById("msg-busca");
+    const codigoBox = document.getElementById("codigo-box");
+    const codigoValor = document.getElementById("codigo-valor");
+
+    let chaveAtual = "";
+
+    if (!window.supabase) {
+      msgLogin.textContent = "Erro ao carregar biblioteca do Supabase.";
+      btnAcessar.disabled = true;
     }
 
-    async function validarChave(chave) {
-      const { data, error } = await supabaseClient
-        .from('Clientes')
-        .select('chave')
-        .eq('chave', chave.trim())
+    const db = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    btnAcessar.addEventListener("click", async () => {
+      if (!db) return;
+      const chave = inputChave.value.trim();
+      msgLogin.textContent = "";
+
+      if (!chave) {
+        msgLogin.textContent = "Digite sua chave de acesso.";
+        return;
+      }
+
+      btnAcessar.disabled = true;
+      const { data, error } = await db
+        .from("Clientes")
+        .select("chave")
+        .eq("chave", chave)
         .maybeSingle();
+      btnAcessar.disabled = false;
 
-      if (error) {
-        throw new Error(error.message);
-      }
-      return data !== null;
-    }
-
-    async function verificarSessao() {
-      if (!supabaseClient) return;
-      const chaveSalva = localStorage.getItem('chave_cliente');
-      if (chaveSalva) {
-        try {
-          const valida = await validarChave(chaveSalva);
-          if (valida) mostrarDashboard();
-          else localStorage.removeItem('chave_cliente');
-        } catch (e) {}
-      }
-    }
-
-    async function fazerLogin() {
-      const errorEl = document.getElementById('login-error');
-      const btn = document.getElementById('btn-acessar');
-      errorEl.textContent = '';
-
-      if (!supabaseClient) {
-        errorEl.textContent = 'Erro ao carregar biblioteca do Supabase.';
+      if (error || !data) {
+        msgLogin.textContent = "Chave inválida ou não encontrada.";
         return;
       }
 
-      const chave = document.getElementById('chave-acesso').value;
-      if (!chave.trim()) {
-        errorEl.textContent = 'Digite um código de acesso.';
+      chaveAtual = chave;
+      telaLogin.classList.add("oculto");
+      telaBusca.classList.remove("oculto");
+      inputEmail.focus();
+    });
+
+    btnBuscar.addEventListener("click", async () => {
+      const email = inputEmail.value.trim();
+      msgBusca.textContent = "";
+      msgBusca.className = "msg";
+      codigoBox.style.display = "none";
+      codigoValor.textContent = "";
+
+      if (!email) {
+        msgBusca.textContent = "Digite o e-mail.";
+        msgBusca.classList.add("erro");
         return;
       }
 
-      btn.textContent = 'Verificando...';
+      btnBuscar.disabled = true;
+      msgBusca.textContent = "Consultando e-mail...";
+
       try {
-        const valida = await validarChave(chave);
-        if (valida) {
-          localStorage.setItem('chave_cliente', chave.trim());
-          mostrarDashboard();
-        } else {
-          errorEl.textContent = 'Código de acesso inválido ou expirado.';
+        const resposta = await fetch(API_BUSCAR_CODIGO, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chave: chaveAtual, email })
+        });
+
+        const dados = await resposta.json().catch(() => ({}));
+
+        if (!resposta.ok) {
+          msgBusca.textContent = dados.erro || dados.error || "Não foi possível buscar o código.";
+          msgBusca.classList.add("erro");
+          return;
         }
-      } catch (err) {
-        errorEl.textContent = 'Erro ao conectar: ' + err.message;
+
+        if (/^\d{4}$/.test(String(dados.codigo ?? ""))) {
+          codigoValor.textContent = String(dados.codigo);
+          codigoBox.style.display = "block";
+          msgBusca.textContent = "";
+        } else {
+          msgBusca.textContent = "Nenhum código de 4 dígitos encontrado.";
+          msgBusca.classList.add("erro");
+        }
+      } catch (e) {
+        msgBusca.textContent = "Erro de conexão com o servidor.";
+        msgBusca.classList.add("erro");
       } finally {
-        btn.textContent = 'Acessar';
+        btnBuscar.disabled = false;
       }
-    }
+    });
 
-    function fazerLogout() {
-      localStorage.removeItem('chave_cliente');
-      document.getElementById('dashboard-box').classList.add('hidden');
-      document.getElementById('login-box').classList.remove('hidden');
-    }
-
-    function mostrarDashboard() {
-      document.getElementById('login-box').classList.add('hidden');
-      document.getElementById('dashboard-box').classList.remove('hidden');
-      buscarCodigos();
-    }
-
-    async function buscarCodigos() {
-      const lista = document.getElementById('lista-codigos');
-      lista.innerHTML = '<p style="text-align:center;">Carregando...</p>';
-
-      const { data, error } = await supabaseClient
-        .from('Códigos')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(5);
-
-      if (error) {
-        lista.innerHTML = '<p class="error">Erro ao buscar códigos: ' + error.message + '</p>';
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        lista.innerHTML = '<p style="text-align:center;">Nenhum código encontrado.</p>';
-        return;
-      }
-
-      lista.innerHTML = data.map(item => `
-        <div class="code-item">
-          <div>
-            <small>${item.Servico || item.servico || 'Código'}</small><br/>
-            <span class="code-value">${item.Codigo}</span>
-          </div>
-          <button style="width:auto; padding:8px 12px; margin:0;" onclick="navigator.clipboard.writeText('${item.Codigo}')">Copiar</button>
-        </div>
-      `).join('');
-    }
-
-    verificarSessao();
+    btnSair.addEventListener("click", () => {
+      chaveAtual = "";
+      inputChave.value = "";
+      inputEmail.value = "";
+      msgLogin.textContent = "";
+      msgBusca.textContent = "";
+      codigoBox.style.display = "none";
+      codigoValor.textContent = "";
+      telaBusca.classList.add("oculto");
+      telaLogin.classList.remove("oculto");
+    });
   </script>
 </body>
-    </html>
+</html>
