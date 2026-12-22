@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rei dos Combos</title>
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <title>Rei dos Combos - Central Códigos</title>
+  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body {
@@ -15,32 +15,70 @@
       justify-content: center;
       background: #f4f6f8;
       color: #1f2937;
-      padding: 16px;
+      padding: 12px;
     }
     .card {
       width: 100%;
-      max-width: 400px;
+      max-width: 560px;
+      min-height: 78vh;
       background: #ffffff;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
-    h1 { margin: 0 0 16px; font-size: 22px; text-align: center; }
-    label { display: block; font-size: 14px; margin-bottom: 6px; font-weight: bold; }
+    .card.logado {
+      justify-content: flex-start;
+      padding-top: 28px;
+    }
+    .brand-top {
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+      color: #111827;
+      margin: 0 0 6px;
+    }
+    h1 {
+      margin: 0 0 24px;
+      font-size: 20px;
+      text-align: center;
+      color: #374151;
+    }
+    #tela-login h1 {
+      font-size: 26px;
+      color: #111827;
+      padding-top: 14px;
+    }
+    .letra-coroa {
+      position: relative;
+      display: inline-block;
+    }
+    .coroa-svg {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-10deg);
+      width: 22px;
+      height: 16px;
+      pointer-events: none;
+    }
+    label { display: block; font-size: 15px; margin-bottom: 8px; font-weight: bold; }
     input {
       width: 100%;
-      padding: 12px;
+      padding: 14px;
       border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
-      margin-bottom: 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 14px;
     }
     button {
       width: 100%;
-      padding: 12px;
+      padding: 14px;
       border: none;
-      border-radius: 8px;
-      font-size: 15px;
+      border-radius: 10px;
+      font-size: 16px;
       font-weight: bold;
       cursor: pointer;
       background: #2563eb;
@@ -48,40 +86,53 @@
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-sair {
-      margin-top: 12px;
+      margin-top: auto;
+      padding-top: 14px;
       background: #e5e7eb;
       color: #1f2937;
     }
     .msg {
-      margin-top: 12px;
-      font-size: 14px;
+      margin-top: 14px;
+      font-size: 15px;
       text-align: center;
-      min-height: 20px;
+      min-height: 22px;
     }
     .erro { color: #b91c1c; }
     .codigo-box {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 8px;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 10px;
       background: #eff6ff;
       text-align: center;
       display: none;
     }
     .codigo-valor {
-      font-size: 34px;
+      font-size: 38px;
       font-weight: bold;
       letter-spacing: 6px;
       color: #1d4ed8;
-      margin-top: 4px;
+      margin-top: 6px;
     }
-    .oculto { display: none; }
+    .oculto { display: none !important; }
+    #tela-busca {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Rei dos Combos</h1>
-
+  <div id="card-principal" class="card">
     <div id="tela-login">
+      <h1>
+        <span class="letra-coroa">
+          <svg class="coroa-svg" viewBox="0 0 24 18" fill="none" xmlns="http://w3.org">
+            <path d="M2 15L4 5L9 10L12 3L15 10L20 5L22 15H2Z" fill="#F59E0B" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="2" y="15.5" width="20" height="2" rx="1" fill="#D97706"/>
+          </svg>
+          R
+        </span>ei dos Combos
+      </h1>
       <label for="input-chave">Chave de acesso</label>
       <input id="input-chave" type="text" placeholder="Digite sua chave" autocomplete="off" />
       <button id="btn-acessar">Acessar</button>
@@ -89,6 +140,9 @@
     </div>
 
     <div id="tela-busca" class="oculto">
+      <div class="brand-top">Rei dos Combos</div>
+      <h1>Central Códigos</h1>
+
       <label for="input-email">E-mail</label>
       <input id="input-email" type="email" placeholder="Digite o e-mail cadastrado" autocomplete="off" />
       <button id="btn-buscar">Buscar código</button>
@@ -104,10 +158,11 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://cesjonqvjlfduyxitpxv.supabase.co";
+    const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_xkFbrCVDeeWXtKjaWGVLyA__G6SgJSS";
-    const API_BUSCAR_CODIGO = "https://robo-codigos-production.up.railway.app/buscar-codigo";
+    const API_BUSCAR_CODIGO = "https://railway.app";
 
+    const cardPrincipal = document.getElementById("card-principal");
     const telaLogin = document.getElementById("tela-login");
     const telaBusca = document.getElementById("tela-busca");
     const inputChave = document.getElementById("input-chave");
@@ -155,6 +210,7 @@
       }
 
       chaveAtual = chave;
+      cardPrincipal.classList.add("logado");
       telaLogin.classList.add("oculto");
       telaBusca.classList.remove("oculto");
       inputEmail.focus();
@@ -215,6 +271,7 @@
       msgBusca.textContent = "";
       codigoBox.style.display = "none";
       codigoValor.textContent = "";
+      cardPrincipal.classList.remove("logado");
       telaBusca.classList.add("oculto");
       telaLogin.classList.remove("oculto");
     });
